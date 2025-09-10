@@ -67,13 +67,15 @@ export default function AdminDashboard() {
     });
   };
 
-  const handleFormSubmit = (productData: Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'image' | 'imageHint'> & {id?: string}) => {
+  const handleFormSubmit = (productData: Omit<Product, 'id' | 'createdAt' | 'updatedAt'> & {id?: string}) => {
     if (editingProduct) {
       // Update
       const updatedProduct = { 
           ...editingProduct, 
-          ...productData, 
-          updatedAt: new Date().toISOString() 
+          ...productData,
+          image: productData.image || editingProduct.image,
+          imageHint: productData.imageHint || editingProduct.imageHint,
+          updatedAt: new Date().toISOString()
       };
       setProducts(
         products.map((p) => (p.id === editingProduct.id ? updatedProduct : p))
@@ -87,8 +89,8 @@ export default function AdminDashboard() {
       const newProduct: Product = {
         id: `prod_${Date.now()}`,
         ...productData,
-        image: `https://picsum.photos/seed/${productData.articleNo}/600/400`,
-        imageHint: "custom product",
+        image: productData.image || `https://picsum.photos/seed/${productData.articleNo}/600/400`,
+        imageHint: productData.imageHint || "custom product",
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };

@@ -22,9 +22,11 @@ const formSchema = z.object({
   articleNo: z.string().min(3, "Article number must be at least 3 characters."),
   price: z.coerce.number().min(0, "Price must be a positive number."),
   qty: z.coerce.number().int().min(0, "Quantity must be a positive integer."),
+  image: z.string().url("Please enter a valid URL.").optional(),
+  imageHint: z.string().optional(),
 });
 
-type ProductFormData = z.infer<typeof formSchema>;
+export type ProductFormData = z.infer<typeof formSchema>;
 
 interface ProductFormProps {
   productToEdit: Product | null;
@@ -42,6 +44,8 @@ export default function ProductForm({
       articleNo: "",
       price: 0,
       qty: 0,
+      image: "",
+      imageHint: "",
     },
   });
 
@@ -54,6 +58,8 @@ export default function ProductForm({
             articleNo: "",
             price: 0,
             qty: 0,
+            image: "",
+            imageHint: "",
         });
     }
   }, [productToEdit, form]);
@@ -117,6 +123,32 @@ export default function ProductForm({
             )}
           />
         </div>
+        <FormField
+          control={form.control}
+          name="image"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Image URL</FormLabel>
+              <FormControl>
+                <Input placeholder="https://picsum.photos/seed/..." {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="imageHint"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Image Hint</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g. modern chair" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <Button type="submit" className="w-full" disabled={isSubmitting}>
           {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {productToEdit ? "Save Changes" : "Create Product"}
