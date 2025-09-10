@@ -3,7 +3,7 @@
 import { useAuth } from "@/hooks/useAuth";
 import Link from "next/link";
 import { Button } from "./ui/button";
-import { Package, Shield, LogIn, LogOut, UserPlus, Home } from "lucide-react";
+import { Rocket, Shield, LogIn, LogOut, UserPlus, Home } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 export function Header() {
@@ -15,8 +15,8 @@ export function Header() {
       <div className="container mx-auto px-4">
         <div className="flex justify-between items-center h-16">
           <Link href="/" className="flex items-center gap-2 text-lg font-headline font-bold text-primary">
-            <Package className="w-6 h-6" />
-            <span>RoleAuthProductApp</span>
+            <Rocket className="w-6 h-6" />
+            <span>My Awesome App</span>
           </Link>
           <nav className="flex items-center gap-4">
             <Button variant="ghost" size="sm" asChild>
