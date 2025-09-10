@@ -1,0 +1,130 @@
+"use client";
+
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { fuzzyProductSearch } from "@/ai/flows/fuzzy-product-search";
+import { mockProducts, Product } from "@/lib/products";
+import ProductCard from "./ProductCard";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
+import { Card, CardContent } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2, Search, ServerCrash } from "lucide-react";
+import { Skeleton } from "../ui/skeleton";
+
+const searchSchema = z.object({
+  searchTerm: z.string().min(1, "Please enter a search term."),
+});
+
+export default function ProductSearch() {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [searchResult, setSearchResult] = useState<Product | null>(null);
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof searchSchema>>({
+    resolver: zodResolver(searchSchema),
+    defaultValues: {
+      searchTerm: "",
+    },
+  });
+
+  const handleSearch = async (values: z.infer<typeof searchSchema>) => {
+    setLoading(true);
+    setError(null);
+    setSearchResult(null);
+    try {
+      const result = await fuzzyProductSearch({ searchTerm: values.searchTerm });
+      const foundProduct = mockProducts.find(
+        (p) => p.articleNo === result.articleNo
+      );
+
+      if (foundProduct) {
+        setSearchResult(foundProduct);
+        toast({
+          title: "Product Found",
+          description: `Displaying results for ${result.name}.`,
+        });
+      } else {
+        setError(
+          `Product with article number ${result.articleNo} found by AI but does not exist in our records.`
+        );
+      }
+    } catch (e) {
+      console.error(e);
+      const errorMessage = e instanceof Error ? e.message : "An unknown error occurred.";
+      setError(`Failed to perform search: ${errorMessage}`);
+      toast({
+        title: "Search Failed",
+        description: "Could not find a matching product. Please try another term.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="max-w-2xl mx-auto">
+      <Card>
+        <CardContent className="p-6">
+          <Form {...form}>
+            <form
+              onSubmit={form.handleSubmit(handleSearch)}
+              className="flex items-start gap-4"
+            >
+              <FormField
+                control={form.control}
+                name="searchTerm"
+                render={({ field }) => (
+                  <FormItem className="flex-grow">
+                    <FormControl>
+                      <Input
+                        placeholder="e.g., A101 or 'modern chair'"
+                        {...field}
+                        className="text-base"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" disabled={loading} size="lg">
+                {loading ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  <Search className="h-5 w-5" />
+                )}
+                <span className="sr-only">Search</span>
+              </Button>
+            </form>
+          </Form>
+        </CardContent>
+      </Card>
+
+      <div className="mt-8">
+        {loading && (
+          <div className="flex flex-col space-y-3">
+             <Skeleton className="h-[350px] w-full rounded-xl" />
+             <div className="space-y-2">
+               <Skeleton className="h-8 w-3/4" />
+               <Skeleton className="h-4 w-1/2" />
+               <Skeleton className="h-4 w-1/4" />
+             </div>
+          </div>
+        )}
+        {error && (
+            <div className="text-center text-destructive flex flex-col items-center gap-4">
+                <ServerCrash className="w-16 h-16"/>
+                <p className="font-semibold text-lg">An Error Occurred</p>
+                <p className="text-sm">{error}</p>
+            </div>
+        )}
+        {searchResult && <ProductCard product={searchResult} />}
+      </div>
+    </div>
+  );
+}
