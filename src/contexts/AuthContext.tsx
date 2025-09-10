@@ -22,6 +22,8 @@ export const AuthContext = createContext<AuthContextType | undefined>(
   undefined
 );
 
+const ADMIN_EMAILS = ["admin@example.com"];
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -46,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Mock API call
     await new Promise((resolve) => setTimeout(resolve, 500));
     
-    const role = email.toLowerCase() === "admin@example.com" ? "admin" : "user";
+    const role = ADMIN_EMAILS.includes(email.toLowerCase()) ? "admin" : "user";
     const newUser: User = { id: Date.now().toString(), email, role };
 
     localStorage.setItem("user", JSON.stringify(newUser));
@@ -69,11 +71,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await new Promise((resolve) => setTimeout(resolve, 500));
 
     // For this mock, signup is always successful for a non-admin email
-    if (email.toLowerCase() === "admin@example.com") {
+    if (ADMIN_EMAILS.includes(email.toLowerCase())) {
         setLoading(false);
         toast({
             title: "Signup Failed",
-            description: "This email is reserved.",
+            description: "This email is reserved for an admin account.",
             variant: "destructive",
         });
         return;
