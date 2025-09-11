@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { AuthProvider } from "@/contexts/AuthContext";
-import { Header } from "@/components/Header";
-import { Toaster } from "@/components/ui/toaster";
 import { AppContent } from "@/components/AppContent";
 import "./globals.css";
 
