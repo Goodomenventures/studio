@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Product, mockProducts } from "@/lib/products";
+import { useState, useEffect } from "react";
+import { Product, getMockProducts, saveMockProducts } from "@/lib/products";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -43,10 +43,21 @@ import Image from "next/image";
 import { Badge } from "../ui/badge";
 
 export default function AdminDashboard() {
-  const [products, setProducts] = useState<Product[]>(mockProducts);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    setProducts(getMockProducts());
+    setLoading(false);
+  }, [])
+
+  const updateProducts = (updatedProducts: Product[]) => {
+    setProducts(updatedProducts);
+    saveMockProducts(updatedProducts);
+  }
 
   const handleAddNew = () => {
     setEditingProduct(null);
@@ -59,7 +70,8 @@ export default function AdminDashboard() {
   };
 
   const handleDelete = (productId: string) => {
-    setProducts(products.filter((p) => p.id !== productId));
+    const updatedProducts = products.filter((p) => p.id !== productId);
+    updateProducts(updatedProducts);
     toast({
         title: "Product Deleted",
         description: "The fabric has been successfully removed.",
@@ -78,9 +90,8 @@ export default function AdminDashboard() {
           imageHint: productData.imageHint || editingProduct.imageHint,
           updatedAt: new Date().toISOString()
       };
-      setProducts(
-        products.map((p) => (p.id === editingProduct.id ? updatedProduct : p))
-      );
+      const updatedProducts = products.map((p) => (p.id === editingProduct.id ? updatedProduct : p));
+      updateProducts(updatedProducts);
       toast({
           title: "Product Updated",
           description: `Fabric ${productData.name} has been updated.`,
@@ -99,7 +110,8 @@ export default function AdminDashboard() {
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
-      setProducts([newProduct, ...products]);
+      const updatedProducts = [newProduct, ...products];
+      updateProducts(updatedProducts);
       toast({
         title: "Product Created",
         description: `Fabric ${productData.name} has been added.`,
@@ -108,6 +120,20 @@ export default function AdminDashboard() {
     setIsDialogOpen(false);
     setEditingProduct(null);
   };
+
+  if (loading) {
+    return (
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-3xl font-bold font-headline">Fabric Management</h1>
+        </div>
+        <div className="bg-card rounded-lg border shadow-sm p-4">
+          <div className="h-96 w-full bg-muted animate-pulse rounded-md"></div>
+        </div>
+      </div>
+    );
+  }
+
 
   return (
     <div className="container mx-auto px-4 py-8">

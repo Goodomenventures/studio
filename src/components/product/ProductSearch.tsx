@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { fuzzyProductSearch } from "@/ai/flows/fuzzy-product-search";
-import { mockProducts, Product } from "@/lib/products";
+import { getMockProducts, Product } from "@/lib/products";
 import ProductCard from "./ProductCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,6 +41,7 @@ export default function ProductSearch() {
     setSearchResult(null);
     try {
       const result = await fuzzyProductSearch({ searchTerm });
+      const mockProducts = getMockProducts();
       const foundProduct = mockProducts.find(
         (p) => p.articleNo === result.articleNo
       );

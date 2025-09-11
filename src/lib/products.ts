@@ -18,7 +18,7 @@ const productImages = PlaceHolderImages.reduce((acc, img) => {
   return acc;
 }, {} as Record<string, { url: string, hint: string }>);
 
-export const mockProducts: Product[] = [
+const initialMockProducts: Product[] = [
   {
     id: "prod_1",
     articleNo: "C-001",
@@ -80,3 +80,33 @@ export const mockProducts: Product[] = [
     updatedAt: new Date().toISOString(),
   },
 ];
+
+const MOCK_PRODUCTS_STORAGE_KEY = 'mock_products';
+
+export const getMockProducts = (): Product[] => {
+    if (typeof window === 'undefined') {
+        return initialMockProducts;
+    }
+    try {
+        const storedProducts = localStorage.getItem(MOCK_PRODUCTS_STORAGE_KEY);
+        if (storedProducts) {
+            return JSON.parse(storedProducts);
+        }
+    } catch (e) {
+        console.error("Failed to parse products from localStorage", e);
+    }
+    // If nothing in localStorage, initialize with default
+    localStorage.setItem(MOCK_PRODUCTS_STORAGE_KEY, JSON.stringify(initialMockProducts));
+    return initialMockProducts;
+}
+
+export const saveMockProducts = (products: Product[]) => {
+    if (typeof window === 'undefined') return;
+    try {
+        localStorage.setItem(MOCK_PRODUCTS_STORAGE_KEY, JSON.stringify(products));
+    } catch (e) {
+        console.error("Failed to save products to localStorage", e);
+    }
+}
+
+export const mockProducts = getMockProducts();
