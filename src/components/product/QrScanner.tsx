@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import { Html5Qrcode, Html5QrcodeScannerState } from 'html5-qrcode';
+import { Html5Qrcode } from 'html5-qrcode';
 import { useToast } from '@/hooks/use-toast';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { CameraOff, Upload } from 'lucide-react';
@@ -23,19 +23,21 @@ const QrScanner = ({ onScanSuccess, onScanError }: QrScannerProps) => {
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files.length > 0) {
       const file = event.target.files[0];
-      const newScanner = new Html5Qrcode(scannerId, { verbose: false });
-      
       try {
+        if (!scannerRef.current) {
+          scannerRef.current = new Html5Qrcode(scannerId, { verbose: false });
+        }
+        
         // Stop camera scanning if it's active
-        if (scannerRef.current && scannerRef.current.isScanning) {
+        if (scannerRef.current.isScanning) {
             await scannerRef.current.stop();
         }
 
-        const decodedText = await newScanner.scanFile(file, true);
+        const decodedText = await scannerRef.current.scanFile(file, true);
         onScanSuccess(decodedText);
         
       } catch (err) {
-        const errorMessage = `Error scanning file: ${err instanceof Error ? err.message : err}`;
+        const errorMessage = `Error scanning file: ${err instanceof Error ? err.message : String(err)}`;
         console.error(errorMessage);
         onScanError?.(errorMessage);
         toast({
@@ -48,50 +50,61 @@ const QrScanner = ({ onScanSuccess, onScanError }: QrScannerProps) => {
   };
 
   useEffect(() => {
+    let isMounted = true;
+    scannerRef.current = new Html5Qrcode(scannerId, { verbose: false });
+    const html5Qrcode = scannerRef.current;
+
     const startScanner = async () => {
       try {
-        // We need a scanner instance for both camera and file scanning
-        const newScanner = new Html5Qrcode(scannerId, { verbose: false });
-        scannerRef.current = newScanner;
-
         await Html5Qrcode.getCameras();
+        if (!isMounted) return;
         setHasPermission(true);
 
-        newScanner.start(
+        html5Qrcode.start(
           { facingMode: "environment" },
           {
             fps: 10,
             qrbox: { width: 250, height: 250 },
           },
           (decodedText, _decodedResult) => {
-            if (newScanner.getState() === Html5QrcodeScannerState.SCANNING) {
-              newScanner.stop().then(() => {
+            if (html5Qrcode.isScanning) {
+              html5Qrcode.stop().then(() => {
                 onScanSuccess(decodedText);
-              }).catch(err => console.error("Failed to stop scanner", err));
+              }).catch(err => console.error("Failed to stop scanner after success", err));
             }
           },
           (errorMessage) => {
-            // This callback is called frequently for camera scanning, so we don't do much.
+            // This is a verbose callback, only log actual errors
+            if (!errorMessage.includes('No QR code found')) {
+               // console.log(`QR Scanner Error: ${errorMessage}`);
+            }
           }
         ).catch(err => {
-            setHasPermission(false);
-            console.error(err);
-            onScanError?.(err.message || 'Failed to start QR scanner.');
+            if (isMounted) {
+                setHasPermission(false);
+                const errorMessage = err instanceof Error ? err.message : String(err);
+                console.error(`QR Scanner start error: ${errorMessage}`);
+                onScanError?.(errorMessage);
+            }
         });
 
       } catch (err) {
-        setHasPermission(false);
-        const errorMessage = err instanceof Error ? err.message : "An unknown error occurred.";
-        onScanError?.(`Camera permission denied or no camera found. You can still upload an image. ${errorMessage}`);
+        if(isMounted) {
+            setHasPermission(false);
+            const errorMessage = `Camera permission denied or no camera found. You can still upload an image. ${err instanceof Error ? err.message : String(err)}`;
+            console.error(errorMessage);
+            onScanError?.(errorMessage);
+        }
       }
     };
     
     startScanner();
 
     return () => {
-      if (scannerRef.current && scannerRef.current.isScanning) {
-        scannerRef.current.stop().catch(err => {
-            console.error("Error stopping the scanner: ", err)
+      isMounted = false;
+      if (html5Qrcode && html5Qrcode.isScanning) {
+        html5Qrcode.stop().catch(err => {
+            console.error("Error stopping the scanner on cleanup: ", err)
         });
       }
     };
