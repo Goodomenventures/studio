@@ -5,7 +5,7 @@ export default function SplashScreen() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-background">
       <div className="flex flex-col items-center gap-4 mb-4">
-        <Image src="/FTO-ws.png" alt="FTO-Wholesale Logo" width={100} height={100} className="rounded-lg mb-4" />
+        <Image src="https://placehold.co/100x100/EFEFEF/333333?text=Logo" alt="FTO-Wholesale Logo" width={100} height={100} className="rounded-lg mb-4" />
         <h1 className="text-4xl font-headline font-bold text-primary">
           Fine Thread Overseas - Wholesale
         </h1>
