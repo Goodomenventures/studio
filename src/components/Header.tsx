@@ -22,12 +22,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from "next/navigation";
-import { useIsMobile } from "@/hooks/use-mobile";
+import Image from "next/image";
 
 export function Header() {
   const { user, logout, loading } = useAuth();
   const router = useRouter();
-  const isMobile = useIsMobile();
 
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
@@ -37,8 +36,8 @@ export function Header() {
             href="/"
             className="flex items-center gap-2 text-lg font-headline font-bold text-primary"
           >
-            <Rocket />
-            <span className="hidden sm:inline-block">My Awesome App</span>
+            <Image src="/FTO-ws.png" alt="FTO-Wholesale Logo" width={40} height={40} className="rounded-md" />
+            <span className="hidden sm:inline-block">FTO-Wholesale</span>
           </Link>
           <nav className="flex items-center gap-2 sm:gap-4">
             <Button variant="ghost" size="sm" asChild>

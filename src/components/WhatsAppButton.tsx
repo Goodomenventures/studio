@@ -9,12 +9,12 @@ const WhatsAppButton = () => {
     // 1. Replace the placeholder number "919811063030" with your own WhatsApp number.
     // 2. Make sure to include the country code without any leading '+' or '00'. For example, for a US number, it would be "14155552671".
     //
-    const phoneNumber = "919811063030";
+    const phoneNumber = "919873355999";
     
     // You can also customize the pre-filled message if you'd like.
     const message = "Hello! I'm interested in your products.";
 
-    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+    const whatsappUrl = `https://wa.me/${919873355999}?text=${encodeURIComponent(message)}`;
 
     return (
         <Link href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">

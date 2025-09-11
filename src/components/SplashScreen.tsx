@@ -1,10 +1,11 @@
-import { Rocket, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import Image from 'next/image';
 
 export default function SplashScreen() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-background">
-      <div className="flex items-center gap-4 mb-4">
-        {/* <Rocket className="w-16 h-16 text-primary animate-pulse" /> */}
+      <div className="flex flex-col items-center gap-4 mb-4">
+        <Image src="/FTO-ws.png" alt="FTO-Wholesale Logo" width={100} height={100} className="rounded-lg mb-4" />
         <h1 className="text-4xl font-headline font-bold text-primary">
           Fine Thread Overseas - Wholesale
         </h1>
