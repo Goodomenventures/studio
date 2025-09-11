@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { Header } from "@/components/Header";
 import { Toaster } from "@/components/ui/toaster";
+import { AppContent } from "@/components/AppContent";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -26,9 +27,9 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased min-h-screen flex flex-col">
         <AuthProvider>
-          <Header />
-          <main className="flex-grow">{children}</main>
-          <Toaster />
+          <AppContent>
+            {children}
+          </AppContent>
         </AuthProvider>
       </body>
     </html>
