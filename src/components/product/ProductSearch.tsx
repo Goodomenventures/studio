@@ -12,8 +12,10 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Search, ServerCrash } from "lucide-react";
+import { Loader2, QrCode, Search, ServerCrash } from "lucide-react";
 import { Skeleton } from "../ui/skeleton";
+import QrScanner from "./QrScanner";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const searchSchema = z.object({
   searchTerm: z.string().min(1, "Please enter a search term."),
@@ -23,6 +25,7 @@ export default function ProductSearch() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchResult, setSearchResult] = useState<Product | null>(null);
+  const [isQrScannerOpen, setIsQrScannerOpen] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof searchSchema>>({
@@ -67,6 +70,12 @@ export default function ProductSearch() {
     }
   };
 
+  const handleQrScan = (decodedText: string) => {
+    form.setValue("searchTerm", decodedText);
+    setIsQrScannerOpen(false);
+    form.handleSubmit(handleSearch)();
+  };
+
   return (
     <div className="max-w-2xl mx-auto">
       <Card>
@@ -74,7 +83,7 @@ export default function ProductSearch() {
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(handleSearch)}
-              className="flex items-start gap-4"
+              className="flex items-start gap-2"
             >
               <FormField
                 control={form.control}
@@ -92,6 +101,10 @@ export default function ProductSearch() {
                   </FormItem>
                 )}
               />
+               <Button type="button" variant="outline" size="lg" onClick={() => setIsQrScannerOpen(true)}>
+                <QrCode className="h-5 w-5" />
+                <span className="sr-only">Scan QR Code</span>
+              </Button>
               <Button type="submit" disabled={loading} size="lg">
                 {loading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -104,6 +117,27 @@ export default function ProductSearch() {
           </Form>
         </CardContent>
       </Card>
+
+      <Dialog open={isQrScannerOpen} onOpenChange={setIsQrScannerOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Scan QR Code</DialogTitle>
+            <DialogDescription>
+              Point your camera at a QR code to search for a product.
+            </DialogDescription>
+          </DialogHeader>
+          <QrScanner
+            onScanSuccess={handleQrScan}
+            onScanError={(error) => {
+              toast({
+                variant: 'destructive',
+                title: 'QR Scan Error',
+                description: error,
+              });
+            }}
+          />
+        </DialogContent>
+      </Dialog>
 
       <div className="mt-8">
         {loading && (
