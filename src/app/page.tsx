@@ -5,10 +5,10 @@ export default function Home() {
     <div className="container mx-auto px-4 py-8">
       <div className="text-center mb-12">
         <h1 className="text-4xl font-headline font-bold text-primary mb-2">
-          Find Your Perfect Product
+          Search for the Fabric
         </h1>
         <p className="text-lg text-muted-foreground">
-          Use our AI-powered search to find products by article number, even if you don't know the exact one.
+          Fill the box with article no. or Scan the Barcode.
         </p>
       </div>
       <ProductSearch />
