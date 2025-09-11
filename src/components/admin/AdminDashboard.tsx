@@ -106,10 +106,10 @@ export default function AdminDashboard() {
 
   return (
     <div className="container mx-auto px-4 py-8">
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
-            <h1 className="text-3xl font-bold font-headline">Product Management</h1>
-            <p className="text-muted-foreground">Here you can create, edit, and delete products.</p>
+            <h1 className="text-2xl sm:text-3xl font-bold font-headline">Product Management</h1>
+            <p className="text-muted-foreground mt-1">Here you can create, edit, and delete products.</p>
         </div>
         <Button onClick={handleAddNew}>
           <PlusCircle className="mr-2 h-4 w-4" /> Add New Product
@@ -120,12 +120,12 @@ export default function AdminDashboard() {
         <Table>
             <TableHeader>
                 <TableRow>
-                <TableHead className="hidden w-[100px] sm:table-cell">
-                    <span className="sr-only">Image</span>
+                <TableHead className="hidden sm:table-cell w-[80px]">
+                    Image
                 </TableHead>
                 <TableHead>Name</TableHead>
-                <TableHead>Article No.</TableHead>
-                <TableHead className="hidden md:table-cell">Price</TableHead>
+                <TableHead className="hidden md:table-cell">Article No.</TableHead>
+                <TableHead className="hidden lg:table-cell">Price</TableHead>
                 <TableHead className="hidden md:table-cell">Quantity</TableHead>
                 <TableHead>
                     <span className="sr-only">Actions</span>
@@ -144,11 +144,16 @@ export default function AdminDashboard() {
                                 width="64"
                             />
                         </TableCell>
-                        <TableCell className="font-medium">{product.name}</TableCell>
-                        <TableCell>
+                        <TableCell className="font-medium">
+                          <div>{product.name}</div>
+                          <div className="md:hidden text-sm text-muted-foreground mt-1">
+                            <Badge variant="outline">{product.articleNo}</Badge>
+                          </div>
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell">
                             <Badge variant="outline">{product.articleNo}</Badge>
                         </TableCell>
-                        <TableCell className="hidden md:table-cell">${product.price.toFixed(2)}</TableCell>
+                        <TableCell className="hidden lg:table-cell">${product.price.toFixed(2)}</TableCell>
                         <TableCell className="hidden md:table-cell">{product.qty}</TableCell>
                         <TableCell>
                         <AlertDialog>
@@ -199,7 +204,7 @@ export default function AdminDashboard() {
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="font-headline text-2xl">
                 {editingProduct ? "Edit Product" : "Create Product"}

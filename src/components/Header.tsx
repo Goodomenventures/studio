@@ -22,10 +22,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useRouter } from "next/navigation";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export function Header() {
   const { user, logout, loading } = useAuth();
   const router = useRouter();
+  const isMobile = useIsMobile();
 
   return (
     <header className="bg-card border-b shadow-sm sticky top-0 z-40">
@@ -36,18 +38,18 @@ export function Header() {
             className="flex items-center gap-2 text-lg font-headline font-bold text-primary"
           >
             <Rocket />
-            <span>My Awesome App</span>
+            <span className="hidden sm:inline-block">My Awesome App</span>
           </Link>
-          <nav className="flex items-center gap-4">
+          <nav className="flex items-center gap-2 sm:gap-4">
             <Button variant="ghost" size="sm" asChild>
               <Link href="/">
-                <Home /> Home
+                <Home /> <span className="hidden sm:inline-block ml-2">Home</span>
               </Link>
             </Button>
             {user?.role === "admin" && (
               <Button variant="ghost" size="sm" asChild>
                 <Link href="/admin">
-                  <Shield /> Admin
+                  <Shield /> <span className="hidden sm:inline-block ml-2">Admin</span>
                 </Link>
               </Button>
             )}
@@ -56,9 +58,9 @@ export function Header() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm">
-                    <User className="mr-2" />
-                    {user.email}
-                    <ChevronDown className="ml-2" />
+                    <User className="mr-0 sm:mr-2" />
+                    <span className="hidden sm:inline-block">{user.email}</span>
+                    <ChevronDown className="ml-0 sm:ml-2" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -81,11 +83,11 @@ export function Header() {
                   onClick={() => router.push("/signup")}
                 >
                   <UserPlus />
-                  Sign Up
+                  <span className="hidden sm:inline-block ml-2">Sign Up</span>
                 </Button>
                 <Button size="sm" onClick={() => router.push("/login")}>
                   <LogIn />
-                  Login
+                  <span className="hidden sm:inline-block ml-2">Login</span>
                 </Button>
               </>
             )}

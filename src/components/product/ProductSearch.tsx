@@ -88,40 +88,42 @@ export default function ProductSearch() {
   return (
     <div className="max-w-2xl mx-auto">
       <Card>
-        <CardContent className="p-6">
+        <CardContent className="p-4 sm:p-6">
           <Form {...form}>
             <form
               onSubmit={form.handleSubmit(handleSearch)}
-              className="flex items-start gap-2"
+              className="flex flex-col sm:flex-row items-start gap-2"
             >
               <FormField
                 control={form.control}
                 name="searchTerm"
                 render={({ field }) => (
-                  <FormItem className="flex-grow">
+                  <FormItem className="flex-grow w-full">
                     <FormControl>
                       <Input
                         placeholder="e.g., A101 or 'modern chair'"
                         {...field}
-                        className="text-base"
+                        className="text-base h-11"
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-               <Button type="button" variant="outline" size="lg" onClick={() => setIsQrScannerOpen(true)}>
+              <div className="flex gap-2 w-full sm:w-auto">
+               <Button type="button" variant="outline" size="lg" onClick={() => setIsQrScannerOpen(true)} className="flex-grow sm:flex-grow-0">
                 <QrCode className="h-5 w-5" />
-                <span className="sr-only">Scan QR Code</span>
+                <span className="sr-only sm:not-sr-only sm:ml-2">Scan</span>
               </Button>
-              <Button type="submit" disabled={loading} size="lg">
+              <Button type="submit" disabled={loading} size="lg" className="flex-grow sm:flex-grow-0">
                 {loading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
                   <Search className="h-5 w-5" />
                 )}
-                <span className="sr-only">Search</span>
+                <span className="sr-only sm:not-sr-only sm:ml-2">Search</span>
               </Button>
+              </div>
             </form>
           </Form>
         </CardContent>
@@ -151,7 +153,7 @@ export default function ProductSearch() {
       <div className="mt-8">
         {loading && (
           <div className="flex flex-col space-y-3">
-             <Skeleton className="h-[350px] w-full rounded-xl" />
+             <Skeleton className="h-[250px] sm:h-[350px] w-full rounded-xl" />
              <div className="space-y-2">
                <Skeleton className="h-8 w-3/4" />
                <Skeleton className="h-4 w-1/2" />
@@ -160,7 +162,7 @@ export default function ProductSearch() {
           </div>
         )}
         {error && (
-            <div className="text-center text-destructive flex flex-col items-center gap-4">
+            <div className="text-center text-destructive flex flex-col items-center gap-4 p-4">
                 <ServerCrash className="w-16 h-16"/>
                 <p className="font-semibold text-lg">An Error Occurred</p>
                 <p className="text-sm">{error}</p>
