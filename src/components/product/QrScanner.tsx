@@ -23,31 +23,26 @@ const QrScanner = ({ onScanSuccess, onScanError }: QrScannerProps) => {
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files.length > 0) {
       const file = event.target.files[0];
+      const newScanner = new Html5Qrcode(scannerId, { verbose: false });
+      
       try {
-        if (scannerRef.current) {
-            // Stop camera scanning if it's active
-            if (scannerRef.current.isScanning) {
-                await scannerRef.current.stop();
-            }
-            scannerRef.current.scanFile(file, true)
-            .then(decodedText => {
-                onScanSuccess(decodedText);
-            })
-            .catch(err => {
-                const errorMessage = `Error scanning file: ${err.message || err}`;
-                console.error(errorMessage);
-                onScanError?.(errorMessage);
-                toast({
-                    variant: 'destructive',
-                    title: 'QR Scan Error',
-                    description: 'Could not find a QR code in the uploaded image.',
-                });
-            });
+        // Stop camera scanning if it's active
+        if (scannerRef.current && scannerRef.current.isScanning) {
+            await scannerRef.current.stop();
         }
+
+        const decodedText = await newScanner.scanFile(file, true);
+        onScanSuccess(decodedText);
+        
       } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "An unknown error occurred during file scan.";
+        const errorMessage = `Error scanning file: ${err instanceof Error ? err.message : err}`;
         console.error(errorMessage);
         onScanError?.(errorMessage);
+        toast({
+            variant: 'destructive',
+            title: 'QR Scan Error',
+            description: 'Could not find a QR code in the uploaded image.',
+        });
       }
     }
   };
