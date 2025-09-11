@@ -83,7 +83,7 @@ const QrScanner = ({ onScanSuccess, onScanError }: QrScannerProps) => {
             if (isMounted) {
                 setHasPermission(false);
                 const errorMessage = err instanceof Error ? err.message : String(err);
-                console.error(`QR Scanner start error: ${errorMessage}`);
+                console.log(`QR Scanner start error: ${errorMessage}`);
                 onScanError?.(errorMessage);
             }
         });
@@ -92,7 +92,7 @@ const QrScanner = ({ onScanSuccess, onScanError }: QrScannerProps) => {
         if(isMounted) {
             setHasPermission(false);
             const errorMessage = `Camera permission denied or no camera found. You can still upload an image. ${err instanceof Error ? err.message : String(err)}`;
-            console.error(errorMessage);
+            console.log(errorMessage);
             onScanError?.(errorMessage);
         }
       }
