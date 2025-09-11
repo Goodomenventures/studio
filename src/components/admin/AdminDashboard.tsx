@@ -62,17 +62,18 @@ export default function AdminDashboard() {
     setProducts(products.filter((p) => p.id !== productId));
     toast({
         title: "Product Deleted",
-        description: "The product has been successfully removed.",
+        description: "The fabric has been successfully removed.",
         variant: "destructive"
     });
   };
 
-  const handleFormSubmit = (productData: Omit<Product, 'id' | 'createdAt' | 'updatedAt'> & {id?: string}) => {
+  const handleFormSubmit = (productData: Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'description'> & {id?: string, description?: string}) => {
     if (editingProduct) {
       // Update
       const updatedProduct = { 
           ...editingProduct, 
           ...productData,
+          description: productData.description || editingProduct.description,
           image: productData.image || editingProduct.image,
           imageHint: productData.imageHint || editingProduct.imageHint,
           updatedAt: new Date().toISOString()
@@ -82,22 +83,26 @@ export default function AdminDashboard() {
       );
       toast({
           title: "Product Updated",
-          description: `Product ${productData.name} has been updated.`,
+          description: `Fabric ${productData.name} has been updated.`,
       });
     } else {
       // Create
       const newProduct: Product = {
         id: `prod_${Date.now()}`,
-        ...productData,
+        name: productData.name,
+        articleNo: productData.articleNo,
+        price: productData.price,
+        qty: productData.qty,
+        description: productData.description || 'A high quality fabric.',
         image: productData.image || `https://picsum.photos/seed/${productData.articleNo}/600/400`,
-        imageHint: productData.imageHint || "custom product",
+        imageHint: productData.imageHint || "fabric textile",
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
       setProducts([newProduct, ...products]);
       toast({
         title: "Product Created",
-        description: `Product ${productData.name} has been added.`,
+        description: `Fabric ${productData.name} has been added.`,
     });
     }
     setIsDialogOpen(false);
@@ -108,11 +113,11 @@ export default function AdminDashboard() {
     <div className="container mx-auto px-4 py-8">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
-            <h1 className="text-2xl sm:text-3xl font-bold font-headline">Product Management</h1>
-            <p className="text-muted-foreground mt-1">Here you can create, edit, and delete products.</p>
+            <h1 className="text-2xl sm:text-3xl font-bold font-headline">Fabric Management</h1>
+            <p className="text-muted-foreground mt-1">Here you can create, edit, and delete fabrics.</p>
         </div>
         <Button onClick={handleAddNew}>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add New Product
+          <PlusCircle className="mr-2 h-4 w-4" /> Add New Fabric
         </Button>
       </div>
       
@@ -125,8 +130,8 @@ export default function AdminDashboard() {
                 </TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead className="hidden md:table-cell">Article No.</TableHead>
-                <TableHead className="hidden lg:table-cell">Price</TableHead>
-                <TableHead className="hidden md:table-cell">Quantity</TableHead>
+                <TableHead className="hidden lg:table-cell">Price/meter</TableHead>
+                <TableHead className="hidden md:table-cell">Stock (m)</TableHead>
                 <TableHead>
                     <span className="sr-only">Actions</span>
                 </TableHead>
@@ -142,6 +147,7 @@ export default function AdminDashboard() {
                                 height="64"
                                 src={product.image}
                                 width="64"
+                                data-ai-hint={product.imageHint}
                             />
                         </TableCell>
                         <TableCell className="font-medium">
@@ -184,7 +190,7 @@ export default function AdminDashboard() {
                                 <AlertDialogHeader>
                                 <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                    This action cannot be undone. This will permanently delete the product
+                                    This action cannot be undone. This will permanently delete the fabric
                                     <span className="font-bold"> {product.name}</span>.
                                 </AlertDialogDescription>
                                 </AlertDialogHeader>
@@ -207,10 +213,10 @@ export default function AdminDashboard() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="font-headline text-2xl">
-                {editingProduct ? "Edit Product" : "Create Product"}
+                {editingProduct ? "Edit Fabric" : "Create Fabric"}
             </DialogTitle>
             <DialogDescription>
-                {editingProduct ? "Update the details of your product." : "Add a new product to your inventory."}
+                {editingProduct ? "Update the details of your fabric." : "Add a new fabric to your inventory."}
             </DialogDescription>
           </DialogHeader>
           <ProductForm

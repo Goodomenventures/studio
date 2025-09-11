@@ -32,15 +32,15 @@ export default function ProductCard({ product }: ProductCardProps) {
         <Badge variant="outline" className="mb-2">{product.articleNo}</Badge>
         <CardTitle className="font-headline text-2xl mb-2">{product.name}</CardTitle>
         <CardDescription>
-          A fine product available for you to purchase.
+          {product.description}
         </CardDescription>
       </CardContent>
       <CardFooter className="flex justify-between items-center bg-muted/50 p-6">
         <p className="text-2xl font-bold text-primary">
-          ${product.price.toFixed(2)}
+          ${product.price.toFixed(2)} / meter
         </p>
         <p className="text-sm text-muted-foreground">
-          <span className="font-medium">{product.qty}</span> in stock
+          <span className="font-medium">{product.qty}</span> meters in stock
         </p>
       </CardFooter>
     </Card>

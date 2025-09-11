@@ -16,12 +16,14 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Loader2 } from "lucide-react";
+import { Textarea } from "../ui/textarea";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
   articleNo: z.string().min(3, "Article number must be at least 3 characters."),
   price: z.coerce.number().min(0, "Price must be a positive number."),
   qty: z.coerce.number().int().min(0, "Quantity must be a positive integer."),
+  description: z.string().min(10, "Description must be at least 10 characters.").optional(),
   image: z.string().url("Please enter a valid URL.").optional(),
   imageHint: z.string().optional(),
 });
@@ -44,6 +46,7 @@ export default function ProductForm({
       articleNo: "",
       price: 0,
       qty: 0,
+      description: "",
       image: "",
       imageHint: "",
     },
@@ -58,6 +61,7 @@ export default function ProductForm({
             articleNo: "",
             price: 0,
             qty: 0,
+            description: "",
             image: "",
             imageHint: "",
         });
@@ -74,9 +78,9 @@ export default function ProductForm({
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Product Name</FormLabel>
+              <FormLabel>Fabric Name</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Modern Chair" {...field} />
+                <Input placeholder="e.g., Premium Cotton" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -89,7 +93,20 @@ export default function ProductForm({
             <FormItem>
               <FormLabel>Article Number</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., A101" {...field} />
+                <Input placeholder="e.g., C-001" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+         <FormField
+          control={form.control}
+          name="description"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Description</FormLabel>
+              <FormControl>
+                <Textarea placeholder="Describe the fabric..." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -101,12 +118,12 @@ export default function ProductForm({
             name="price"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Price</FormLabel>
+                <FormLabel>Price (per meter)</FormLabel>
                 <FormControl>
-                  <Input type="number" step="0.01" placeholder="299.99" {...field} />
+                  <Input type="number" step="0.01" placeholder="9.99" {...field} />
                 </FormControl>
                 <FormMessage />
-              </FormItem>
+              </Item>
             )}
           />
           <FormField
@@ -114,12 +131,12 @@ export default function ProductForm({
             name="qty"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Quantity</FormLabel>
+                <FormLabel>Quantity (meters)</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="15" {...field} />
+                  <Input type="number" placeholder="150" {...field} />
                 </FormControl>
                 <FormMessage />
-              </FormItem>
+              </Item>
             )}
           />
         </div>
@@ -143,7 +160,7 @@ export default function ProductForm({
             <FormItem>
               <FormLabel>Image Hint</FormLabel>
               <FormControl>
-                <Input placeholder="e.g. modern chair" {...field} />
+                <Input placeholder="e.g. blue cotton" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

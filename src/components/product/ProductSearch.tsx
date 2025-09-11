@@ -48,16 +48,16 @@ export default function ProductSearch() {
       if (foundProduct) {
         setSearchResult(foundProduct);
         toast({
-          title: "Product Found",
+          title: "Fabric Found",
           description: `Displaying results for ${result.name}.`,
         });
       } else {
         setError(
-          `Product with article number ${result.articleNo} found by AI but does not exist in our records.`
+          `Fabric with article number ${result.articleNo} found by AI but does not exist in our records.`
         );
         toast({
-          title: "Product Not Found",
-          description: `Product with article no. ${result.articleNo} not found in our records.`,
+          title: "Fabric Not Found",
+          description: `Fabric with article no. ${result.articleNo} not found in our records.`,
           variant: "destructive",
         });
       }
@@ -67,7 +67,7 @@ export default function ProductSearch() {
       setError(`Failed to perform search: ${errorMessage}`);
       toast({
         title: "Search Failed",
-        description: "Could not find a matching product. Please try another term.",
+        description: "Could not find a matching fabric. Please try another term.",
         variant: "destructive",
       });
     } finally {
@@ -101,7 +101,7 @@ export default function ProductSearch() {
                   <FormItem className="flex-grow w-full">
                     <FormControl>
                       <Input
-                        placeholder="e.g., A101 or 'modern chair'"
+                        placeholder="e.g., C-001 or 'blue cotton'"
                         {...field}
                         className="text-base h-11"
                       />
@@ -134,7 +134,7 @@ export default function ProductSearch() {
           <DialogHeader>
             <DialogTitle>Scan QR Code</DialogTitle>
             <DialogDescription>
-              Point your camera at a QR code to search for a product.
+              Point your camera at a QR code to search for a fabric.
             </DialogDescription>
           </DialogHeader>
           <QrScanner

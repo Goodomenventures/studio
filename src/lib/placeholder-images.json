@@ -1,34 +1,34 @@
 {
   "placeholderImages": [
     {
-      "id": "A101",
-      "description": "A stylish and modern chair with wooden legs.",
-      "imageUrl": "https://picsum.photos/seed/a101/600/400",
-      "imageHint": "modern chair"
+      "id": "C-001",
+      "description": "A soft, versatile cotton fabric, perfect for apparel and home decor.",
+      "imageUrl": "https://picsum.photos/seed/c001/600/400",
+      "imageHint": "cotton fabric"
     },
     {
-      "id": "A102",
-      "description": "A minimalist wooden dining table.",
-      "imageUrl": "https://picsum.photos/seed/a102/600/400",
-      "imageHint": "wood table"
+      "id": "S-001",
+      "description": "Luxurious and smooth silk charmeuse, ideal for elegant garments.",
+      "imageUrl": "https://picsum.photos/seed/s001/600/400",
+      "imageHint": "silk fabric"
     },
     {
-      "id": "A103",
-      "description": "A sleek, modern desk lamp.",
-      "imageUrl": "https://picsum.photos/seed/a103/600/400",
-      "imageHint": "desk lamp"
+      "id": "L-001",
+      "description": "A durable and breathable linen fabric, great for summer clothing.",
+      "imageUrl": "https://picsum.photos/seed/l001/600/400",
+      "imageHint": "linen fabric"
     },
     {
-      "id": "A104",
-      "description": "A comfortable three-seater sofa in a neutral color.",
-      "imageUrl": "https://picsum.photos/seed/a104/600/400",
-      "imageHint": "gray sofa"
+      "id": "W-001",
+      "description": "Warm and soft wool flannel, suitable for jackets and blankets.",
+      "imageUrl": "https://picsum.photos/seed/w001/600/400",
+      "imageHint": "wool fabric"
     },
     {
-      "id": "A105",
-      "description": "A tall, wooden bookshelf with five shelves.",
-      "imageUrl": "https://picsum.photos/seed/a105/600/400",
-      "imageHint": "wood bookshelf"
+      "id": "P-001",
+      "description": "A lightweight and flowy polyester chiffon for blouses and dresses.",
+      "imageUrl": "https://picsum.photos/seed/p001/600/400",
+      "imageHint": "polyester chiffon"
     }
   ]
 }
