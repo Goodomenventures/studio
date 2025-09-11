@@ -36,7 +36,7 @@ export function Header() {
             href="/"
             className="flex items-center gap-2 text-lg font-headline font-bold text-primary"
           >
-            <Image src="https://placehold.co/40x40/EFEFEF/333333?text=Logo" alt="FTO-Wholesale" width={40} height={40} className="rounded-md" />
+            <Image src="https://cdn.shopify.com/s/files/1/0640/8660/5907/files/fto-ws-logo1.png?v=1757571463" alt="FTO-Wholesale Logo" width={40} height={40} className="rounded-md" />
             <span className="hidden sm:inline-block">FTO-Wholesale</span>
           </Link>
           <nav className="flex items-center gap-2 sm:gap-4">
