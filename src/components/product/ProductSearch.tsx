@@ -35,12 +35,12 @@ export default function ProductSearch() {
     },
   });
 
-  const handleSearch = async (values: z.infer<typeof searchSchema>) => {
+  const performSearch = async (searchTerm: string) => {
     setLoading(true);
     setError(null);
     setSearchResult(null);
     try {
-      const result = await fuzzyProductSearch({ searchTerm: values.searchTerm });
+      const result = await fuzzyProductSearch({ searchTerm });
       const foundProduct = mockProducts.find(
         (p) => p.articleNo === result.articleNo
       );
@@ -55,6 +55,11 @@ export default function ProductSearch() {
         setError(
           `Product with article number ${result.articleNo} found by AI but does not exist in our records.`
         );
+        toast({
+          title: "Product Not Found",
+          description: `Product with article no. ${result.articleNo} not found in our records.`,
+          variant: "destructive",
+        });
       }
     } catch (e) {
       console.error(e);
@@ -70,10 +75,14 @@ export default function ProductSearch() {
     }
   };
 
+  const handleSearch = async (values: z.infer<typeof searchSchema>) => {
+    await performSearch(values.searchTerm);
+  };
+
   const handleQrScan = (decodedText: string) => {
     form.setValue("searchTerm", decodedText);
     setIsQrScannerOpen(false);
-    form.handleSubmit(handleSearch)();
+    performSearch(decodedText);
   };
 
   return (
