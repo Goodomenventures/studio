@@ -22,7 +22,7 @@ import {
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
 import ProductForm from "./ProductForm";
-import { PlusCircle, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { PlusCircle, MoreHorizontal, Pencil, Trash2, Download, Upload } from "lucide-react";
 import {
     Table,
     TableBody,
@@ -41,11 +41,14 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import { Badge } from "../ui/badge";
+import CsvUploadDialog from "./CsvUploadDialog";
+import Papa from "papaparse";
 
 export default function AdminDashboard() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isFormDialogOpen, setIsFormDialogOpen] = useState(false);
+  const [isCsvDialogOpen, setIsCsvDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const { toast } = useToast();
 
@@ -61,12 +64,12 @@ export default function AdminDashboard() {
 
   const handleAddNew = () => {
     setEditingProduct(null);
-    setIsDialogOpen(true);
+    setIsFormDialogOpen(true);
   };
 
   const handleEdit = (product: Product) => {
     setEditingProduct(product);
-    setIsDialogOpen(true);
+    setIsFormDialogOpen(true);
   };
 
   const handleDelete = (productId: string) => {
@@ -117,9 +120,61 @@ export default function AdminDashboard() {
         description: `Fabric ${productData.name} has been added.`,
     });
     }
-    setIsDialogOpen(false);
+    setIsFormDialogOpen(false);
     setEditingProduct(null);
   };
+  
+  const handleCsvUpload = (file: File) => {
+    Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: (results) => {
+            const data = results.data as { articleNo: string; qty: string }[];
+            let updatedCount = 0;
+            let errorCount = 0;
+            const notFound: string[] = [];
+
+            const currentProducts = getMockProducts();
+            const updatedProducts = currentProducts.map(p => {
+                const csvRow = data.find(row => row.articleNo === p.articleNo);
+                if (csvRow) {
+                    const newQty = parseInt(csvRow.qty, 10);
+                    if (!isNaN(newQty)) {
+                        updatedCount++;
+                        return { ...p, qty: newQty, updatedAt: new Date().toISOString() };
+                    } else {
+                        errorCount++;
+                    }
+                }
+                return p;
+            });
+
+            data.forEach(row => {
+                if (!currentProducts.some(p => p.articleNo === row.articleNo)) {
+                    notFound.push(row.articleNo);
+                }
+            });
+
+            if(updatedCount > 0) {
+                updateProducts(updatedProducts);
+            }
+
+            toast({
+                title: "CSV Import Complete",
+                description: `${updatedCount} products updated. ${errorCount} rows with invalid quantity. ${notFound.length} article numbers not found: ${notFound.join(', ')}`,
+            });
+            setIsCsvDialogOpen(false);
+        },
+        error: (error) => {
+            toast({
+                title: "CSV Parsing Error",
+                description: error.message,
+                variant: "destructive",
+            });
+        },
+    });
+};
+
 
   if (loading) {
     return (
@@ -142,9 +197,19 @@ export default function AdminDashboard() {
             <h1 className="text-2xl sm:text-3xl font-bold font-headline">Fabric Management</h1>
             <p className="text-muted-foreground mt-1">Here you can create, edit, and delete fabrics.</p>
         </div>
-        <Button onClick={handleAddNew}>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add New Fabric
-        </Button>
+        <div className="flex flex-wrap gap-2">
+            <Button variant="outline" asChild>
+                <a href="/stock_template.csv" download>
+                    <Download className="mr-2 h-4 w-4" /> Download Template
+                </a>
+            </Button>
+            <Button onClick={() => setIsCsvDialogOpen(true)}>
+                <Upload className="mr-2 h-4 w-4" /> Import from CSV
+            </Button>
+            <Button onClick={handleAddNew}>
+                <PlusCircle className="mr-2 h-4 w-4" /> Add New Fabric
+            </Button>
+        </div>
       </div>
       
       <div className="bg-card rounded-lg border shadow-sm">
@@ -235,7 +300,7 @@ export default function AdminDashboard() {
         </Table>
       </div>
 
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <Dialog open={isFormDialogOpen} onOpenChange={setIsFormDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="font-headline text-2xl">
@@ -251,6 +316,12 @@ export default function AdminDashboard() {
           />
         </DialogContent>
       </Dialog>
+
+      <CsvUploadDialog 
+        isOpen={isCsvDialogOpen}
+        onClose={() => setIsCsvDialogOpen(false)}
+        onUpload={handleCsvUpload}
+      />
     </div>
   );
 }

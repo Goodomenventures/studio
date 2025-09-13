@@ -99,7 +99,7 @@ export default function ProductForm({
             </FormItem>
           )}
         />
-         <FormField
+        <FormField
           control={form.control}
           name="description"
           render={({ field }) => (
@@ -123,7 +123,7 @@ export default function ProductForm({
                   <Input type="number" step="0.01" placeholder="9.99" {...field} />
                 </FormControl>
                 <FormMessage />
-              </Item>
+              </FormItem>
             )}
           />
           <FormField
@@ -136,7 +136,7 @@ export default function ProductForm({
                   <Input type="number" placeholder="150" {...field} />
                 </FormControl>
                 <FormMessage />
-              </Item>
+              </FormItem>
             )}
           />
         </div>
