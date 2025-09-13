@@ -26,6 +26,7 @@ import Link from "next/link";
 
 const formSchema = z.object({
   email: z.string().email({ message: "Invalid email address." }),
+  password: z.string().min(6, { message: "Password must be at least 6 characters." }),
 });
 
 export default function SignupForm() {
@@ -34,11 +35,12 @@ export default function SignupForm() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: "",
+      password: "",
     },
   });
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    await signup(values.email);
+    await signup(values.email, values.password);
   };
 
   return (
@@ -46,7 +48,7 @@ export default function SignupForm() {
       <CardHeader>
         <CardTitle className="font-headline text-2xl">Create an Account</CardTitle>
         <CardDescription>
-          Enter your email to create an account. You'll use a one-time password to log in.
+          Enter your email and password to create an account.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -60,6 +62,19 @@ export default function SignupForm() {
                   <FormLabel>Email</FormLabel>
                   <FormControl>
                     <Input placeholder="you@example.com" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Password</FormLabel>
+                  <FormControl>
+                    <Input type="password" placeholder="••••••••" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

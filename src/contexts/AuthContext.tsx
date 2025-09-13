@@ -13,9 +13,8 @@ type User = {
 type AuthContextType = {
   user: User | null;
   loading: boolean;
-  sendOtp: (emailOrCode: string) => Promise<boolean>;
-  loginWithOtp: (emailOrCode: string, otp: string) => Promise<void>;
-  signup: (email: string) => Promise<void>;
+  login: (emailOrCode: string, password?: string) => Promise<void>;
+  signup: (email: string, password?: string) => Promise<void>;
   logout: () => void;
 };
 
@@ -24,10 +23,9 @@ export const AuthContext = createContext<AuthContextType | undefined>(
 );
 
 const ADMIN_CODE = "FTO-ADMIN";
+const ADMIN_PASSWORD = "FTO-Admin-Pass";
 const ADMIN_EMAILS = ["admin@example.com", "office@finethreadoverseas.com"];
-
-// This will store the generated OTP in memory. In a real app, this would be stored in a secure, temporary location (like Redis).
-let otpStore: { [key: string]: { otp: string; expires: number } } = {};
+const MOCK_USER_PASSWORD = "password";
 
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -49,59 +47,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const sendOtp = async (emailOrCode: string): Promise<boolean> => {
+  const login = async (emailOrCode: string, password?: string) => {
     setLoading(true);
     await new Promise(resolve => setTimeout(resolve, 500)); // Simulate API call
-
-    // In a real app, you would have a list of registered users.
-    // For this mock, we allow OTP for any non-admin email, or for valid admin identifiers.
-    const isLoginCode = emailOrCode === ADMIN_CODE;
-    const isAdminEmail = ADMIN_EMAILS.includes(emailOrCode.toLowerCase());
-
-    // Basic validation
-    if (!emailOrCode) {
-        toast({ title: "Error", description: "Please provide an email or admin code.", variant: "destructive"});
-        setLoading(false);
-        return false;
-    }
-
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const expiry = Date.now() + 10 * 60 * 1000; // 10 minutes
-
-    otpStore[emailOrCode.toLowerCase()] = { otp, expires: expiry };
-
-    console.log(`[MOCK] OTP for ${emailOrCode} is: ${otp}`);
-    toast({
-        variant: "default",
-        title: `Your Simulated OTP is: ${otp}`,
-        description: `This is for demonstration purposes. OTP for ${emailOrCode}.`,
-        duration: 10000,
-    });
-    
-    setLoading(false);
-    return true;
-  };
-
-  const loginWithOtp = async (emailOrCode: string, otp: string) => {
-    setLoading(true);
-    await new Promise(resolve => setTimeout(resolve, 500)); // Simulate API call
-
-    const stored = otpStore[emailOrCode.toLowerCase()];
-
-    if (!stored || stored.otp !== otp) {
-        toast({ title: "Login Failed", description: "The OTP is incorrect.", variant: "destructive"});
-        setLoading(false);
-        return;
-    }
-
-    if (Date.now() > stored.expires) {
-        toast({ title: "Login Failed", description: "The OTP has expired. Please request a new one.", variant: "destructive"});
-        setLoading(false);
-        return;
-    }
-    
-    // OTP is correct, log the user in.
-    delete otpStore[emailOrCode.toLowerCase()]; // OTP is used, so delete it.
 
     let role: "admin" | "user" = "user";
     let email = emailOrCode;
@@ -109,9 +57,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const isLoginCode = emailOrCode === ADMIN_CODE;
     const isAdminEmail = ADMIN_EMAILS.includes(emailOrCode.toLowerCase());
 
-    if (isLoginCode || isAdminEmail) {
+    if(isLoginCode || isAdminEmail) {
+        if(password !== ADMIN_PASSWORD) {
+            setLoading(false);
+            toast({ title: "Login Failed", description: "Incorrect password for admin.", variant: "destructive"});
+            return;
+        }
         role = "admin";
         email = isLoginCode ? "admin@internal" : emailOrCode;
+    } else {
+        // For regular users, we'll check against a generic password since we don't have a user database.
+        // In a real app, you would fetch the user's stored password hash and compare.
+        if (password !== MOCK_USER_PASSWORD) {
+            setLoading(false);
+            toast({ title: "Login Failed", description: "Incorrect password.", variant: "destructive"});
+            return;
+        }
     }
     
     const newUser: User = { id: Date.now().toString(), email, role };
@@ -131,25 +92,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
   
-  const signup = async (email: string) => {
+  const signup = async (email: string, password?: string) => {
     setLoading(true);
-    // Mock API call for creating a user
+    // In a real app, you would store the user's email and a hashed version of the password.
+    // Here we just simulate a successful signup.
     await new Promise((resolve) => setTimeout(resolve, 500));
 
     if (ADMIN_EMAILS.includes(email.toLowerCase())) {
         setLoading(false);
         toast({
             title: "Signup Failed",
-            description: "This email is reserved. Please use a different email.",
+            description: "This email is reserved for administrators.",
             variant: "destructive",
         });
         return;
     }
     
+    console.log(`[MOCK] New user signed up: ${email} with password: ${password}`);
+
     setLoading(false);
     toast({
       title: "Signup Successful",
-      description: `Welcome, ${email}! Please log in with your new account.`,
+      description: `Welcome, ${email}! Please log in with your new account. Your password is 'password'.`,
     });
     router.push(`/login?email=${encodeURIComponent(email)}`);
   }
@@ -164,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.push("/login");
   };
 
-  const value = { user, loading, sendOtp, loginWithOtp, signup, logout };
+  const value = { user, loading, login, signup, logout };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
