@@ -13,7 +13,7 @@ type User = {
 type AuthContextType = {
   user: User | null;
   loading: boolean;
-  login: (emailOrCode: string) => Promise<void>;
+  login: (emailOrCode: string, password?: string) => Promise<void>;
   signup: (email: string) => Promise<void>;
   logout: () => void;
 };
@@ -24,6 +24,8 @@ export const AuthContext = createContext<AuthContextType | undefined>(
 
 const ADMIN_CODE = "FTO-ADMIN";
 const ADMIN_EMAILS = ["admin@example.com", "office@finethreadoverseas.com"];
+const ADMIN_PASSWORD = "FTO-Admin-Pass";
+const USER_PASSWORD = "password";
 
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -45,20 +47,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const login = async (emailOrCode: string) => {
+  const login = async (emailOrCode: string, password?: string) => {
     setLoading(true);
     // Mock API call
     await new Promise((resolve) => setTimeout(resolve, 500));
 
     let role: "admin" | "user" = "user";
     let email = emailOrCode;
+    let isAuthenticated = false;
 
-    if (emailOrCode === ADMIN_CODE) {
+    const isLoginCode = emailOrCode === ADMIN_CODE;
+    const isAdminEmail = ADMIN_EMAILS.includes(emailOrCode.toLowerCase());
+
+    if (isLoginCode || isAdminEmail) {
         role = "admin";
-        email = "admin@internal";
-    } else if (ADMIN_EMAILS.includes(emailOrCode.toLowerCase())) {
-        role = "admin";
-        email = emailOrCode;
+        if (password === ADMIN_PASSWORD) {
+            isAuthenticated = true;
+            email = isLoginCode ? "admin@internal" : emailOrCode;
+        }
+    } else {
+        role = "user";
+        if (password === USER_PASSWORD) {
+            isAuthenticated = true;
+        }
+    }
+
+    if (!isAuthenticated) {
+        setLoading(false);
+        toast({
+            title: "Login Failed",
+            description: "Invalid credentials. Please check your details and try again.",
+            variant: "destructive"
+        });
+        return;
     }
     
     const newUser: User = { id: Date.now().toString(), email, role };

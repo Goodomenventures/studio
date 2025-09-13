@@ -30,7 +30,7 @@ const formSchema = z.object({
   emailOrCode: z.string().min(1, { message: "Please enter your email or admin code." }),
   password: z
     .string()
-    .min(6, { message: "Password must be at least 6 characters." }),
+    .min(1, { message: "Password is required." }),
 });
 
 export default function LoginForm() {
@@ -52,7 +52,7 @@ export default function LoginForm() {
   }, [searchParams, form])
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    await login(values.emailOrCode);
+    await login(values.emailOrCode, values.password);
   };
 
   return (
