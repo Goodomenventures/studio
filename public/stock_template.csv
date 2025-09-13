@@ -1,4 +1,2 @@
-articleNo,qty
-C-001,100
-S-001,50
-L-001,75
+articleNo,name,price,qty,description,image,imageHint
+C-002,"Classic Cotton Poplin",15,300,"A crisp and smooth cotton poplin fabric.","https://picsum.photos/seed/c002/600/400","cotton poplin"

@@ -129,39 +129,73 @@ export default function AdminDashboard() {
         header: true,
         skipEmptyLines: true,
         complete: (results) => {
-            const data = results.data as { articleNo: string; qty: string }[];
+            const data = results.data as any[];
             let updatedCount = 0;
+            let createdCount = 0;
             let errorCount = 0;
-            const notFound: string[] = [];
-
+            
             const currentProducts = getMockProducts();
-            const updatedProducts = currentProducts.map(p => {
-                const csvRow = data.find(row => row.articleNo === p.articleNo);
-                if (csvRow) {
-                    const newQty = parseInt(csvRow.qty, 10);
-                    if (!isNaN(newQty)) {
-                        updatedCount++;
-                        return { ...p, qty: newQty, updatedAt: new Date().toISOString() };
-                    } else {
-                        errorCount++;
-                    }
-                }
-                return p;
-            });
+            const productMap = new Map(currentProducts.map(p => [p.articleNo, p]));
 
             data.forEach(row => {
-                if (!currentProducts.some(p => p.articleNo === row.articleNo)) {
-                    notFound.push(row.articleNo);
+                if (!row.articleNo) {
+                    errorCount++;
+                    return;
+                }
+
+                const existingProduct = productMap.get(row.articleNo);
+
+                if (existingProduct) {
+                    // Update existing product
+                    const price = parseFloat(row.price);
+                    const qty = parseInt(row.qty, 10);
+
+                    existingProduct.name = row.name || existingProduct.name;
+                    existingProduct.price = isNaN(price) ? existingProduct.price : price;
+                    existingProduct.qty = isNaN(qty) ? existingProduct.qty : qty;
+                    existingProduct.description = row.description || existingProduct.description;
+                    existingProduct.image = row.image || existingProduct.image;
+                    existingProduct.imageHint = row.imageHint || existingProduct.imageHint;
+                    existingProduct.updatedAt = new Date().toISOString();
+                    
+                    productMap.set(row.articleNo, existingProduct);
+                    updatedCount++;
+                } else {
+                    // Create new product
+                    const price = parseFloat(row.price);
+                    const qty = parseInt(row.qty, 10);
+                    
+                    if (!row.name || isNaN(price) || isNaN(qty)) {
+                        errorCount++;
+                        return;
+                    }
+
+                    const newProduct: Product = {
+                        id: `prod_${Date.now()}_${row.articleNo}`,
+                        articleNo: row.articleNo,
+                        name: row.name,
+                        price: price,
+                        qty: qty,
+                        description: row.description || 'A high quality fabric.',
+                        image: row.image || `https://picsum.photos/seed/${row.articleNo}/600/400`,
+                        imageHint: row.imageHint || "fabric textile",
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                    };
+                    productMap.set(row.articleNo, newProduct);
+                    createdCount++;
                 }
             });
 
-            if(updatedCount > 0) {
+            const updatedProducts = Array.from(productMap.values());
+            if(updatedCount > 0 || createdCount > 0) {
                 updateProducts(updatedProducts);
             }
 
             toast({
                 title: "CSV Import Complete",
-                description: `${updatedCount} products updated. ${errorCount} rows with invalid quantity. ${notFound.length} article numbers not found: ${notFound.join(', ')}`,
+                description: `${createdCount} created, ${updatedCount} updated, ${errorCount} rows with errors.`,
+                duration: 5000,
             });
             setIsCsvDialogOpen(false);
         },
@@ -173,7 +207,7 @@ export default function AdminDashboard() {
             });
         },
     });
-};
+  };
 
 
   if (loading) {

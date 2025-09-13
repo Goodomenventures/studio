@@ -48,9 +48,9 @@ export default function CsvUploadDialog({ isOpen, onClose, onUpload }: CsvUpload
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle className="font-headline text-2xl">Upload Stock CSV</DialogTitle>
+                    <DialogTitle className="font-headline text-2xl">Upload Product CSV</DialogTitle>
                     <DialogDescription>
-                        Select a CSV file with 'articleNo' and 'qty' columns to update stock levels.
+                        Select a CSV file to bulk create or update products. The file must have an 'articleNo' column.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="py-4 space-y-4">
