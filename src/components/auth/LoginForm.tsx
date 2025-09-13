@@ -27,7 +27,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 
 const formSchema = z.object({
-  email: z.string().email({ message: "Invalid email address." }),
+  emailOrCode: z.string().min(1, { message: "Please enter your email or admin code." }),
   password: z
     .string()
     .min(6, { message: "Password must be at least 6 characters." }),
@@ -39,7 +39,7 @@ export default function LoginForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: "",
+      emailOrCode: "",
       password: "",
     },
   });
@@ -47,12 +47,12 @@ export default function LoginForm() {
   useEffect(() => {
     const email = searchParams.get("email");
     if(email) {
-      form.setValue("email", email);
+      form.setValue("emailOrCode", email);
     }
   }, [searchParams, form])
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    await login(values.email);
+    await login(values.emailOrCode);
   };
 
   return (
@@ -60,7 +60,7 @@ export default function LoginForm() {
       <CardHeader>
         <CardTitle className="font-headline text-2xl">Welcome Back</CardTitle>
         <CardDescription>
-          Log in to access your account. Use admin@example.com for admin access.
+          Log in to access your account. Admins should use their login code.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -68,12 +68,12 @@ export default function LoginForm() {
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField
               control={form.control}
-              name="email"
+              name="emailOrCode"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email</FormLabel>
+                  <FormLabel>Email or Admin Code</FormLabel>
                   <FormControl>
-                    <Input placeholder="you@example.com" {...field} />
+                    <Input placeholder="you@example.com or admin code" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

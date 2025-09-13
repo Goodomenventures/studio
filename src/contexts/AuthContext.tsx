@@ -13,7 +13,7 @@ type User = {
 type AuthContextType = {
   user: User | null;
   loading: boolean;
-  login: (email: string) => Promise<void>;
+  login: (emailOrCode: string) => Promise<void>;
   signup: (email: string) => Promise<void>;
   logout: () => void;
 };
@@ -22,7 +22,9 @@ export const AuthContext = createContext<AuthContextType | undefined>(
   undefined
 );
 
+const ADMIN_CODE = "FTO-ADMIN";
 const ADMIN_EMAILS = ["admin@example.com", "office@finethreadoverseas.com"];
+
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -43,12 +45,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const login = async (email: string) => {
+  const login = async (emailOrCode: string) => {
     setLoading(true);
     // Mock API call
     await new Promise((resolve) => setTimeout(resolve, 500));
+
+    let role: "admin" | "user" = "user";
+    let email = emailOrCode;
+
+    if (emailOrCode === ADMIN_CODE) {
+        role = "admin";
+        email = "admin@internal";
+    } else if (ADMIN_EMAILS.includes(emailOrCode.toLowerCase())) {
+        role = "admin";
+        email = emailOrCode;
+    }
     
-    const role = ADMIN_EMAILS.includes(email.toLowerCase()) ? "admin" : "user";
     const newUser: User = { id: Date.now().toString(), email, role };
 
     localStorage.setItem("user", JSON.stringify(newUser));
@@ -56,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLoading(false);
     toast({
       title: "Login Successful",
-      description: `Welcome back, ${email}!`,
+      description: `Welcome back!`,
     });
     if (role === 'admin') {
       router.push("/admin");
