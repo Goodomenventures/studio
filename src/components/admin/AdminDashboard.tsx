@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Product, getMockProducts } from "@/lib/products";
+import { Product, getMockProducts, saveMockProducts } from "@/lib/products";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -43,6 +43,7 @@ import Image from "next/image";
 import { Badge } from "../ui/badge";
 import CsvUploadDialog from "./CsvUploadDialog";
 import Papa from "papaparse";
+import { Skeleton } from "../ui/skeleton";
 
 export default function AdminDashboard() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -57,6 +58,11 @@ export default function AdminDashboard() {
     setLoading(false);
   }, [])
 
+  const updateAndSaveProducts = (updatedProducts: Product[]) => {
+    setProducts(updatedProducts);
+    saveMockProducts(updatedProducts);
+  }
+
   const handleAddNew = () => {
     setEditingProduct(null);
     setIsFormDialogOpen(true);
@@ -69,7 +75,7 @@ export default function AdminDashboard() {
 
   const handleDelete = (productId: string) => {
     const updatedProducts = products.filter((p) => p.id !== productId);
-    setProducts(updatedProducts);
+    updateAndSaveProducts(updatedProducts);
     toast({
         title: "Product Deleted",
         description: "The fabric has been successfully removed.",
@@ -78,6 +84,7 @@ export default function AdminDashboard() {
   };
 
   const handleFormSubmit = (productData: Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'description'> & {id?: string, description?: string}) => {
+    let updatedProducts;
     if (editingProduct) {
       // Update
       const updatedProduct = { 
@@ -88,8 +95,7 @@ export default function AdminDashboard() {
           imageHint: productData.imageHint || editingProduct.imageHint,
           updatedAt: new Date().toISOString()
       };
-      const updatedProducts = products.map((p) => (p.id === editingProduct.id ? updatedProduct : p));
-      setProducts(updatedProducts);
+      updatedProducts = products.map((p) => (p.id === editingProduct.id ? updatedProduct : p));
       toast({
           title: "Product Updated",
           description: `Fabric ${productData.name} has been updated.`,
@@ -108,13 +114,13 @@ export default function AdminDashboard() {
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
-      const updatedProducts = [newProduct, ...products];
-      setProducts(updatedProducts);
+      updatedProducts = [newProduct, ...products];
       toast({
         title: "Product Created",
         description: `Fabric ${productData.name} has been added.`,
     });
     }
+    updateAndSaveProducts(updatedProducts);
     setIsFormDialogOpen(false);
     setEditingProduct(null);
   };
@@ -183,7 +189,7 @@ export default function AdminDashboard() {
 
             const updatedProducts = Array.from(productMap.values());
             if(updatedCount > 0 || createdCount > 0) {
-                setProducts(updatedProducts);
+                updateAndSaveProducts(updatedProducts);
             }
 
             toast({
@@ -208,10 +214,15 @@ export default function AdminDashboard() {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-3xl font-bold font-headline">Fabric Management</h1>
+          <Skeleton className="h-10 w-1/3" />
+          <div className="flex gap-2">
+            <Skeleton className="h-10 w-24" />
+            <Skeleton className="h-10 w-24" />
+            <Skeleton className="h-10 w-32" />
+          </div>
         </div>
         <div className="bg-card rounded-lg border shadow-sm p-4">
-          <div className="h-96 w-full bg-muted animate-pulse rounded-md"></div>
+          <Skeleton className="h-96 w-full rounded-md" />
         </div>
       </div>
     );
@@ -244,8 +255,8 @@ export default function AdminDashboard() {
         <Table>
             <TableHeader>
                 <TableRow>
-                <TableHead className="hidden sm:table-cell w-[80px]">
-                    Image
+                <TableHead className="hidden w-[64px] sm:table-cell">
+                    <span className="sr-only">Image</span>
                 </TableHead>
                 <TableHead>Name</TableHead>
                 <TableHead className="hidden md:table-cell">Article No.</TableHead>
