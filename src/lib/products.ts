@@ -81,32 +81,10 @@ const initialMockProducts: Product[] = [
   },
 ];
 
-const MOCK_PRODUCTS_STORAGE_KEY = 'mock_products';
 
 export const getMockProducts = (): Product[] => {
-    if (typeof window === 'undefined') {
-        return initialMockProducts;
-    }
-    try {
-        const storedProducts = localStorage.getItem(MOCK_PRODUCTS_STORAGE_KEY);
-        if (storedProducts) {
-            return JSON.parse(storedProducts);
-        }
-    } catch (e) {
-        console.error("Failed to parse products from localStorage", e);
-    }
-    // If nothing in localStorage, initialize with default
-    localStorage.setItem(MOCK_PRODUCTS_STORAGE_KEY, JSON.stringify(initialMockProducts));
-    return initialMockProducts;
-}
-
-export const saveMockProducts = (products: Product[]) => {
-    if (typeof window === 'undefined') return;
-    try {
-        localStorage.setItem(MOCK_PRODUCTS_STORAGE_KEY, JSON.stringify(products));
-    } catch (e) {
-        console.error("Failed to save products to localStorage", e);
-    }
-}
+  // Return a copy to prevent mutation of the original array
+  return JSON.parse(JSON.stringify(initialMockProducts));
+};
 
 export const mockProducts = getMockProducts();

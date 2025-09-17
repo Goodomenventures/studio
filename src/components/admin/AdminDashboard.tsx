@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Product, getMockProducts, saveMockProducts } from "@/lib/products";
+import { Product, getMockProducts } from "@/lib/products";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -57,11 +57,6 @@ export default function AdminDashboard() {
     setLoading(false);
   }, [])
 
-  const updateProducts = (updatedProducts: Product[]) => {
-    setProducts(updatedProducts);
-    saveMockProducts(updatedProducts);
-  }
-
   const handleAddNew = () => {
     setEditingProduct(null);
     setIsFormDialogOpen(true);
@@ -74,7 +69,7 @@ export default function AdminDashboard() {
 
   const handleDelete = (productId: string) => {
     const updatedProducts = products.filter((p) => p.id !== productId);
-    updateProducts(updatedProducts);
+    setProducts(updatedProducts);
     toast({
         title: "Product Deleted",
         description: "The fabric has been successfully removed.",
@@ -94,7 +89,7 @@ export default function AdminDashboard() {
           updatedAt: new Date().toISOString()
       };
       const updatedProducts = products.map((p) => (p.id === editingProduct.id ? updatedProduct : p));
-      updateProducts(updatedProducts);
+      setProducts(updatedProducts);
       toast({
           title: "Product Updated",
           description: `Fabric ${productData.name} has been updated.`,
@@ -114,7 +109,7 @@ export default function AdminDashboard() {
         updatedAt: new Date().toISOString(),
       };
       const updatedProducts = [newProduct, ...products];
-      updateProducts(updatedProducts);
+      setProducts(updatedProducts);
       toast({
         title: "Product Created",
         description: `Fabric ${productData.name} has been added.`,
@@ -134,8 +129,7 @@ export default function AdminDashboard() {
             let createdCount = 0;
             let errorCount = 0;
             
-            const currentProducts = getMockProducts();
-            const productMap = new Map(currentProducts.map(p => [p.articleNo, p]));
+            const productMap = new Map(products.map(p => [p.articleNo, p]));
 
             data.forEach(row => {
                 if (!row.articleNo) {
@@ -189,7 +183,7 @@ export default function AdminDashboard() {
 
             const updatedProducts = Array.from(productMap.values());
             if(updatedCount > 0 || createdCount > 0) {
-                updateProducts(updatedProducts);
+                setProducts(updatedProducts);
             }
 
             toast({
