@@ -1,2 +1,3 @@
 articleNo,name,price,qty,description,image,imageHint
-C-002,"Classic Cotton Poplin",15,300,"A crisp and smooth cotton poplin fabric.","https://picsum.photos/seed/c002/600/400","cotton poplin"
+C-002,"Royal Blue Cotton",15.50,300,"A vibrant and soft cotton fabric, perfect for shirts.","https://picsum.photos/seed/c002/600/400","blue cotton"
+L-002,"Natural Linen Blend",25.00,150,"A beautiful blend of linen and cotton for a soft feel.","https://picsum.photos/seed/l002/600/400","natural linen"
