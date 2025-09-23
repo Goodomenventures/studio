@@ -22,8 +22,8 @@ export const AuthContext = createContext<AuthContextType | undefined>(
   undefined
 );
 
-const ADMIN_CODE = "FTO-ADMIN";
-const ADMIN_PASSWORD = "FTO-Admin-Pass";
+const ADMIN_CODE = process.env.NEXT_PUBLIC_ADMIN_CODE || "FTO-ADMIN";
+const ADMIN_PASSWORD = process.env.NEXT_PUBLIC_ADMIN_PASSWORD || "FTO-Admin-Pass";
 const ADMIN_EMAILS = ["admin@example.com", "office@finethreadoverseas.com"];
 const MOCK_USER_PASSWORD = "password";
 
