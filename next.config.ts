@@ -29,7 +29,8 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
+        protocol: 'https'
+        ,
         hostname: 'cdn.shopify.com',
         port: '',
         pathname: '/**',
